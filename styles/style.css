@@ -129,3 +129,9 @@ body {
 .page-no-control button {
   width: 30%;
 }
+.read {
+  background-color: limegreen;
+}
+.not-read {
+  background-color: lightcoral;
+}
