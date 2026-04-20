@@ -7,6 +7,25 @@
     <link rel="stylesheet" href="styles/style.css" />
   </head>
   <body>
+    <div class="form-modal hidden">
+      <div class="form-container">
+        <h1>Add Book</h1>
+        <form class="form" action="post">
+          <label for="title">Title: </label
+          ><input type="text" name="title" id="title" />
+
+          <label for="author">Author: </label>
+          <input type="text" name="author" id="author" />
+
+          <label for="pages-completed">Pages Completed:</label>
+          <input type="number" name="pages-completed" id="pages-completed" />
+
+          <label for="total-pages">Total Pages:</label>
+          <input type="number" name="total-pages" id="total-pages" />
+          <button type="submit">Add Book</button>
+        </form>
+      </div>
+    </div>
     <div class="container">
       <aside class="sidebar">
         <div class="sidebar__logo">
