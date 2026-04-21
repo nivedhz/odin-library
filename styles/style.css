@@ -18,6 +18,8 @@
 :root {
   --clr-primary-dark: #415a6b;
   --clr-secondary-dark: #236f7b;
+  --clr-tertiary-dark: #236f7bcf;
+  --clr-quaternary-dark: #236f7ba6;
   --clr-primary-light: #fff8ecc2;
   --clr-secondary-light: #fff8ec;
   --clr-tertiary-light: #fff8ec69;
@@ -190,8 +192,8 @@ body {
   font-weight: bold;
 }
 .form button:hover {
-  background-color: #236f7bcf;
+  background-color: var(--clr-tertiary-dark);
 }
 .form button:active {
-  background-color: #236f7ba6;
+  background-color: var(--clr-quaternary-dark);
 }
