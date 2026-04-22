@@ -47,6 +47,7 @@ function updateStats() {
 function renderUI(book) {
   const gridItem = document.createElement("div");
   gridItem.classList.add("book");
+  gridItem.dataset.id = book.id;
   DOM.container.main.appendChild(gridItem);
   gridItem.innerHTML = `
           <div class="book-details">
