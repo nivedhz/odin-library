@@ -24,6 +24,7 @@ function addBook(author, title, pagesCompleted, pagesTotal) {
     title,
     pagesCompleted,
     pagesTotal,
+    readStat: "Not Read",
   };
   state.books.push(Book);
   updateStats();
@@ -45,60 +46,25 @@ function updateStats() {
 
 function renderUI(book) {
   const gridItem = document.createElement("div");
-  const bookDetails = document.createElement("div");
-  const titleUI = document.createElement("h2");
-  const authorUI = document.createElement("h4");
-  const pageNoStat = document.createElement("p");
-  const pagesCompletedUI = document.createElement("span");
-  const pagesTotalUI = document.createElement("span");
-  const bookBtn = document.createElement("div");
-  const pageNoControl = document.createElement("div");
-  const plusBtn = document.createElement("button");
-  const minusBtn = document.createElement("button");
-  const toggleRead = document.createElement("button");
-  const removeBook = document.createElement("button");
-
   gridItem.classList.add("book");
-  bookDetails.classList.add("book-details");
-  titleUI.classList.add("title");
-  authorUI.classList.add("author");
-  pageNoStat.classList.add("page-no");
-  pagesCompletedUI.classList.add("pages__completed");
-  pagesTotalUI.classList.add("pages__whole");
-  bookBtn.classList.add("book-btn");
-  pageNoControl.classList.add("page-no-control");
-  plusBtn.classList.add("plus-btn");
-  minusBtn.classList.add("minus-btn");
-  toggleRead.classList.add("toggle-read");
-  removeBook.classList.add("remove-book");
-
-  titleUI.textContent = book.title;
-  authorUI.textContent = book.author;
-  pagesCompletedUI.textContent = `${book.pagesCompleted} / `;
-  pagesTotalUI.textContent = book.pagesTotal;
-  plusBtn.textContent = "+";
-  minusBtn.textContent = "-";
-  toggleRead.textContent = "Read";
-  removeBook.textContent = "Remove Book";
-
   DOM.container.main.appendChild(gridItem);
-  gridItem.appendChild(bookDetails);
-  gridItem.appendChild(pageNoStat);
-  gridItem.appendChild(bookBtn);
-  bookDetails.appendChild(titleUI);
-  bookDetails.appendChild(authorUI);
-  pageNoStat.appendChild(pagesCompletedUI);
-  pageNoStat.appendChild(pagesTotalUI);
-  bookBtn.appendChild(pageNoControl);
-  bookBtn.appendChild(toggleRead);
-  bookBtn.appendChild(removeBook);
-  pageNoControl.appendChild(plusBtn);
-  pageNoControl.appendChild(minusBtn);
+  gridItem.innerHTML = `
+          <div class="book-details">
+            <h2 class="title">${book.title}</h2>
+            <h4 class="author">- ${book.author}</h4>
+          </div>
+          <p class="page-no">
+            <span class="pages__completed">${book.pagesCompleted}</span>/<span class="pages__whole"
+              >${book.pagesTotal}</span
+            >
+          </p>
+          <div class="book-btn">
+            <div class="page-no-control">
+              <button class="plus-btn">+</button
+              ><button class="minus-btn">-</button>
+            </div>
+            <button class="toggle-read">${book.readStat}</button>
+            <button class="remove-book">Remove Book</button>
+          </div>
+`;
 }
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
-addBook("author", "title", 40, 60);
