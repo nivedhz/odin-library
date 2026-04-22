@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="styles/style.css" />
   </head>
   <body>
-    <div class="form-modal hidden">
+    <div id="form-modal" class="form-modal hidden">
       <div class="form-container">
         <h1>Add Book</h1>
         <form class="form" action="post">
@@ -22,11 +22,11 @@
 
           <label for="total-pages">Total Pages:</label>
           <input type="number" name="total-pages" id="total-pages" />
-          <button type="submit">Add Book</button>
+          <button type="submit" id="add-book__submit-">Add Book</button>
         </form>
       </div>
     </div>
-    <div class="container">
+    <main class="container">
       <aside class="sidebar">
         <div class="sidebar__logo">
           <img
@@ -37,18 +37,22 @@
           <p class="logo__txt">Library</p>
         </div>
         <div class="sidebar__user-stats">
-          <p class="user-stats">No of Books: <span id="total-books">0</span></p>
-          <p class="user-stats">Books Read: <span id="books-read">0</span></p>
           <p class="user-stats">
-            Books Not Read: <span id="books-not-read">0</span>
+            No of Books: <span id="stats__total-books">0</span>
           </p>
-          <p class="user-stats">Total Pages: <span id="total-pages">0</span></p>
-          <p class="user-stats">Pages Left: <span id="pages-left">0</span></p>
+          <p class="user-stats">
+            Total Pages: <span id="stats__total-pages">0</span>
+          </p>
+          <p class="user-stats">
+            Pages Left: <span id="stats__pages-left">0</span>
+          </p>
         </div>
-        <button class="new-book-btn" id="new-book-btn">+ New Book</button>
+        <div class="new-book-btn-container">
+          <button class="new-book-btn" id="new-book-btn">+ New Book</button>
+        </div>
       </aside>
       <main class="main"></main>
-    </div>
+    </main>
     <script src="scripts/script.js"></script>
   </body>
 </html>

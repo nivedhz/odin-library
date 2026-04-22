@@ -156,7 +156,7 @@ body {
   display: none;
 }
 .form-container {
-  background-color: var(--clr-secondary-light);
+  background-color: white;
   border-radius: 10px;
   display: grid;
   border: 3px solid black;
@@ -196,4 +196,9 @@ body {
 }
 .form button:active {
   background-color: var(--clr-quaternary-dark);
+}
+.user-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }
