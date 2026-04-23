@@ -69,3 +69,42 @@ function renderUI(book) {
           </div>
 `;
 }
+
+function updateBook(book, bookEl) {
+  bookEl.querySelector(".pages__completed").textContent = book.pagesCompleted;
+  bookEl.querySelector(".toggle-read").textContent = book.readStat;
+}
+
+function removeBook(id) {
+  state.books = state.books.filter((book) => book.id !== id);
+  DOM.container.main.replaceChildren();
+  state.books.forEach((book) => {
+    renderUI(book);
+  });
+}
+function handleBookActions(event) {
+  const bookEl = event.target.closest(".book");
+  if (!bookEl) return;
+
+  const id = bookEl.dataset.id;
+  const book = state.books.find((b) => b.id === id);
+
+  if (event.target.classList.contains("remove-book")) {
+    removeBook(id);
+  }
+  if (event.target.classList.contains("plus-btn")) {
+    book.pagesCompleted++;
+    updateBook(book, bookEl);
+  }
+  if (event.target.classList.contains("minus-btn")) {
+    book.pagesCompleted--;
+    updateBook(book, bookEl);
+  }
+  if (event.target.classList.contains("toggle-read")) {
+    book.readStat = book.readStat === "Read" ? "Not Read" : "Read";
+    updateBook(book, bookEl);
+  }
+  updateStats();
+}
+
+DOM.container.main.addEventListener("click", handleBookActions);
