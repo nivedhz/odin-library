@@ -2,6 +2,7 @@ const DOM = {
   button: {
     addBookSubmit: document.getElementById("add-book__submit"),
     newBookBtn: document.getElementById("new-book-btn"),
+    closeFormBtn: document.getElementById("close-form"),
   },
   display: {
     totalBooks: document.getElementById("stats__total-books"),
@@ -108,3 +109,9 @@ function handleBookActions(event) {
 }
 
 DOM.container.main.addEventListener("click", handleBookActions);
+DOM.button.newBookBtn.addEventListener("click", () => {
+  DOM.container.form.classList.remove("hidden");
+});
+DOM.button.closeFormBtn.addEventListener("click", () => {
+  DOM.container.form.classList.add("hidden");
+});
