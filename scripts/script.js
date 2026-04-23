@@ -1,6 +1,5 @@
 const DOM = {
   button: {
-    addBookSubmit: document.getElementById("add-book__submit"),
     newBookBtn: document.getElementById("new-book-btn"),
     closeFormBtn: document.getElementById("close-form"),
   },
@@ -11,7 +10,8 @@ const DOM = {
     pagesCompleted: document.getElementById("stats__pages-completed"),
   },
   container: {
-    form: document.getElementById("form-modal"),
+    formModal: document.getElementById("form-modal"),
+    form: document.querySelector(".form"),
     main: document.getElementById("main"),
   },
 };
@@ -109,9 +109,24 @@ function handleBookActions(event) {
 }
 
 DOM.container.main.addEventListener("click", handleBookActions);
+
 DOM.button.newBookBtn.addEventListener("click", () => {
-  DOM.container.form.classList.remove("hidden");
+  DOM.container.formModal.classList.remove("hidden");
 });
+
 DOM.button.closeFormBtn.addEventListener("click", () => {
-  DOM.container.form.classList.add("hidden");
+  DOM.container.formModal.classList.add("hidden");
+});
+
+DOM.container.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const data = new FormData(DOM.container.form);
+  const values = Object.fromEntries(data.entries());
+  addBook(
+    values.author,
+    values.title,
+    Number(values.pagesCompleted),
+    Number(values.totalPages),
+  );
+  DOM.container.formModal.classList.add("hidden");
 });
