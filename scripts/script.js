@@ -3,6 +3,12 @@ const DOM = {
     newBookBtn: document.getElementById("new-book-btn"),
     closeFormBtn: document.getElementById("close-form"),
   },
+  input: {
+    title: document.querySelector("#title"),
+    author: document.querySelector("#author"),
+    pagesCompleted: document.querySelector("#pages-completed"),
+    totalPages: document.querySelector("#total-pages"),
+  },
   display: {
     totalBooks: document.getElementById("stats__total-books"),
     totalPages: document.getElementById("stats__total-pages"),
@@ -15,188 +21,169 @@ const DOM = {
     main: document.getElementById("main"),
   },
 };
-
-class Book {
-  constructor(author, title, pagesTotal, pagesCompleted) {
-    this.id = crypto.randomUUID();
-    this.author = author;
-    this.title = title;
-    this.pagesTotal = pagesTotal;
-    this.pagesCompleted = pagesCompleted;
-    this.readStat = "Not Read";
-  }
-  toggleRead() {
-    this.readStat = this.readStat === "Not Read" ? "Read" : "Not Read";
-  }
-  incrementPages() {
-    this.pagesCompleted++;
-  }
-  decrementPages() {
-    this.pagesCompleted--;
-  }
+const state = {
+  books: [],
+};
+function addBook(author, title, pagesCompleted, pagesTotal) {
+  const Book = {
+    id: crypto.randomUUID(),
+    author,
+    title,
+    pagesCompleted,
+    pagesTotal,
+    readStat: "Not Read",
+  };
+  state.books.push(Book);
+  updateStats();
+  renderUI(Book);
 }
 
-class Library {
-  constructor() {
-    this.books = [];
-  }
-  addBook(book) {
-    this.books.push(book);
-  }
-  removeBook(id) {
-    this.books = this.books.filter((book) => book.id !== id);
-  }
-  getBook(id) {
-    return this.books.find((book) => book.id === id);
-  }
-
-  getStats() {
-    let pagesTotal = 0;
-    let pagesCompleted = 0;
-    this.books.forEach((book) => {
-      pagesTotal += book.pagesTotal;
-      pagesCompleted += book.pagesCompleted;
-    });
-
-    return {
-      totalBooks: this.books.length,
-      pagesTotal,
-      pagesCompleted,
-      pagesLeft: pagesTotal - pagesCompleted,
-    };
-  }
+function updateStats() {
+  DOM.display.totalBooks.textContent = state.books.length;
+  let totalPages = 0;
+  let pagesCompleted = 0;
+  state.books.forEach((book) => {
+    totalPages += book.pagesTotal;
+    pagesCompleted += book.pagesCompleted;
+  });
+  DOM.display.totalPages.textContent = totalPages;
+  DOM.display.pagesCompleted.textContent = pagesCompleted;
+  DOM.display.pagesLeft.textContent = totalPages - pagesCompleted;
 }
 
-class UI {
-  constructor(DOM) {
-    this.DOM = DOM;
-  }
-
-  renderBook(book) {
-    const gridItem = document.createElement("div");
-    gridItem.classList.add("book");
-    gridItem.dataset.id = book.id;
-
-    gridItem.innerHTML = `
-      <div class="book-details">
-        <h2 class="title">${book.title}</h2>
-        <h4 class="author">- ${book.author}</h4>
-      </div>
-      <p class="page-no">
-        <span class="pages__completed">${book.pagesCompleted}</span>/
-        <span class="pages__whole">${book.pagesTotal}</span>
-      </p>
-      <div class="book-btn">
-        <div class="page-no-control">
-          <button class="plus-btn">+</button>
-          <button class="minus-btn">-</button>
-        </div>
-        <button class="toggle-read">${book.readStat}</button>
-        <button class="remove-book">Remove Book</button>
-      </div>
-    `;
-
-    this.DOM.container.main.appendChild(gridItem);
-  }
-
-  updateBook(book, bookEl) {
-    bookEl.querySelector(".pages__completed").textContent = book.pagesCompleted;
-    bookEl.querySelector(".toggle-read").textContent = book.readStat;
-  }
-
-  renderAll(books) {
-    this.DOM.container.main.replaceChildren();
-    books.forEach((book) => this.renderBook(book));
-  }
-
-  updateStats(stats) {
-    this.DOM.display.totalBooks.textContent = stats.totalBooks;
-    this.DOM.display.totalPages.textContent = stats.totalPages;
-    this.DOM.display.pagesCompleted.textContent = stats.pagesCompleted;
-    this.DOM.display.pagesLeft.textContent = stats.pagesLeft;
-  }
+function renderUI(book) {
+  const gridItem = document.createElement("div");
+  gridItem.classList.add("book");
+  gridItem.dataset.id = book.id;
+  DOM.container.main.appendChild(gridItem);
+  gridItem.innerHTML = `
+          <div class="book-details">
+            <h2 class="title">${book.title}</h2>
+            <h4 class="author">- ${book.author}</h4>
+          </div>
+          <p class="page-no">
+            <span class="pages__completed">${book.pagesCompleted}</span>/<span class="pages__whole"
+              >${book.pagesTotal}</span
+            >
+          </p>
+          <div class="book-btn">
+            <div class="page-no-control">
+              <button class="plus-btn">+</button
+              ><button class="minus-btn">-</button>
+            </div>
+            <button class="toggle-read">${book.readStat}</button>
+            <button class="remove-book">Remove Book</button>
+          </div>
+`;
 }
 
-class App {
-  constructor(DOM) {
-    this.DOM = DOM;
-    this.library = new Library();
-    this.ui = new UI(DOM);
-
-    this.initEvents();
-  }
-
-  initEvents() {
-    this.DOM.container.main.addEventListener("click", (e) =>
-      this.handleBookActions(e),
-    );
-
-    this.DOM.button.newBookBtn.addEventListener("click", () => {
-      this.DOM.container.formModal.classList.remove("hidden");
-    });
-
-    this.DOM.button.closeFormBtn.addEventListener("click", () => {
-      this.DOM.container.formModal.classList.add("hidden");
-    });
-
-    this.DOM.container.form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      this.handleFormSubmit();
-    });
-  }
-
-  handleFormSubmit() {
-    const data = new FormData(this.DOM.container.form);
-    const values = Object.fromEntries(data.entries());
-
-    const book = new Book(
-      values.author,
-      values.title,
-      Number(values.pagesCompleted),
-      Number(values.totalPages),
-    );
-
-    this.library.addBook(book);
-    this.ui.renderBook(book);
-    this.refreshStats();
-
-    this.DOM.container.formModal.classList.add("hidden");
-  }
-
-  handleBookActions(event) {
-    const bookEl = event.target.closest(".book");
-    if (!bookEl) return;
-
-    const id = bookEl.dataset.id;
-    const book = this.library.getBook(id);
-
-    if (event.target.classList.contains("remove-book")) {
-      this.library.removeBook(id);
-      this.ui.renderAll(this.library.books);
-    }
-
-    if (event.target.classList.contains("plus-btn")) {
-      book.incrementPage();
-      this.ui.updateBook(book, bookEl);
-    }
-
-    if (event.target.classList.contains("minus-btn")) {
-      book.decrementPage();
-      this.ui.updateBook(book, bookEl);
-    }
-
-    if (event.target.classList.contains("toggle-read")) {
-      book.toggleRead();
-      this.ui.updateBook(book, bookEl);
-    }
-
-    this.refreshStats();
-  }
-
-  refreshStats() {
-    const stats = this.library.getStats();
-    this.ui.updateStats(stats);
-  }
+function updateBook(book, bookEl) {
+  bookEl.querySelector(".pages__completed").textContent = book.pagesCompleted;
+  bookEl.querySelector(".toggle-read").textContent = book.readStat;
 }
 
-const app = new App(DOM);
+function removeBook(id) {
+  state.books = state.books.filter((book) => book.id !== id);
+  DOM.container.main.replaceChildren();
+  state.books.forEach((book) => {
+    renderUI(book);
+  });
+}
+function handleBookActions(event) {
+  const bookEl = event.target.closest(".book");
+  if (!bookEl) return;
+
+  const id = bookEl.dataset.id;
+  const book = state.books.find((b) => b.id === id);
+
+  if (event.target.classList.contains("remove-book")) {
+    removeBook(id);
+  }
+  if (event.target.classList.contains("plus-btn")) {
+    book.pagesCompleted++;
+    updateBook(book, bookEl);
+  }
+  if (event.target.classList.contains("minus-btn")) {
+    book.pagesCompleted--;
+    updateBook(book, bookEl);
+  }
+  if (event.target.classList.contains("toggle-read")) {
+    book.readStat = book.readStat === "Read" ? "Not Read" : "Read";
+    updateBook(book, bookEl);
+  }
+  updateStats();
+}
+
+DOM.container.main.addEventListener("click", handleBookActions);
+
+DOM.button.newBookBtn.addEventListener("click", () => {
+  DOM.container.formModal.classList.remove("hidden");
+});
+
+DOM.button.closeFormBtn.addEventListener("click", () => {
+  DOM.container.formModal.classList.add("hidden");
+});
+
+DOM.input.title.addEventListener("input", () =>
+  DOM.input.title.setCustomValidity(""),
+);
+DOM.input.author.addEventListener("input", () =>
+  DOM.input.author.setCustomValidity(""),
+);
+DOM.input.pagesCompleted.addEventListener("input", () =>
+  DOM.input.pagesCompleted.setCustomValidity(""),
+);
+DOM.input.totalPages.addEventListener("input", () =>
+  DOM.input.totalPages.setCustomValidity(""),
+);
+
+DOM.container.form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!DOM.input.title.checkValidity() || DOM.input.title.value.trim() === "") {
+    console.log("title", DOM.input.title.checkValidity());
+    DOM.input.title.setCustomValidity("Please Enter a Proper Title");
+    DOM.input.title.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.author.checkValidity() ||
+    DOM.input.author.value.trim() === ""
+  ) {
+    console.log("author", DOM.input.author.checkValidity());
+    DOM.input.author.setCustomValidity("Please Enter a Proper Author Name");
+    DOM.input.author.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.pagesCompleted.checkValidity() ||
+    DOM.input.pagesCompleted.value === ""
+  ) {
+    console.log("pagesCompleted", DOM.input.pagesCompleted.checkValidity());
+    DOM.input.pagesCompleted.setCustomValidity("Please Enter a Proper Value");
+    DOM.input.pagesCompleted.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.totalPages.checkValidity() ||
+    DOM.input.totalPages.value === ""
+  ) {
+    console.log("totalPages", DOM.input.totalPages.checkValidity());
+    DOM.input.totalPages.setCustomValidity("Please Enter a Proper Value");
+    DOM.input.totalPages.reportValidity();
+    return;
+  }
+
+  DOM.input.title.setCustomValidity("");
+  DOM.input.author.setCustomValidity("");
+  DOM.input.pagesCompleted.setCustomValidity("");
+  DOM.input.totalPages.setCustomValidity("");
+  const data = new FormData(DOM.container.form);
+  const values = Object.fromEntries(data.entries());
+  addBook(
+    values.author,
+    values.title,
+    Number(values.pagesCompleted),
+    Number(values.totalPages),
+  );
+  DOM.container.formModal.classList.add("hidden");
+});
