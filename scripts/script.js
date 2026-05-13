@@ -3,6 +3,12 @@ const DOM = {
     newBookBtn: document.getElementById("new-book-btn"),
     closeFormBtn: document.getElementById("close-form"),
   },
+  input: {
+    title: document.querySelector("#title"),
+    author: document.querySelector("#author"),
+    pagesCompleted: document.querySelector("#pages-completed"),
+    totalPages: document.querySelector("#total-pages"),
+  },
   display: {
     totalBooks: document.getElementById("stats__total-books"),
     totalPages: document.getElementById("stats__total-pages"),
@@ -118,8 +124,59 @@ DOM.button.closeFormBtn.addEventListener("click", () => {
   DOM.container.formModal.classList.add("hidden");
 });
 
+DOM.input.title.addEventListener("input", () =>
+  DOM.input.title.setCustomValidity(""),
+);
+DOM.input.author.addEventListener("input", () =>
+  DOM.input.author.setCustomValidity(""),
+);
+DOM.input.pagesCompleted.addEventListener("input", () =>
+  DOM.input.pagesCompleted.setCustomValidity(""),
+);
+DOM.input.totalPages.addEventListener("input", () =>
+  DOM.input.totalPages.setCustomValidity(""),
+);
+
 DOM.container.form.addEventListener("submit", (event) => {
   event.preventDefault();
+  if (!DOM.input.title.checkValidity() || DOM.input.title.value.trim() === "") {
+    console.log("title", DOM.input.title.checkValidity());
+    DOM.input.title.setCustomValidity("Please Enter a Proper Title");
+    DOM.input.title.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.author.checkValidity() ||
+    DOM.input.author.value.trim() === ""
+  ) {
+    console.log("author", DOM.input.author.checkValidity());
+    DOM.input.author.setCustomValidity("Please Enter a Proper Author Name");
+    DOM.input.author.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.pagesCompleted.checkValidity() ||
+    DOM.input.pagesCompleted.value === ""
+  ) {
+    console.log("pagesCompleted", DOM.input.pagesCompleted.checkValidity());
+    DOM.input.pagesCompleted.setCustomValidity("Please Enter a Proper Value");
+    DOM.input.pagesCompleted.reportValidity();
+    return;
+  }
+  if (
+    !DOM.input.totalPages.checkValidity() ||
+    DOM.input.totalPages.value === ""
+  ) {
+    console.log("totalPages", DOM.input.totalPages.checkValidity());
+    DOM.input.totalPages.setCustomValidity("Please Enter a Proper Value");
+    DOM.input.totalPages.reportValidity();
+    return;
+  }
+
+  DOM.input.title.setCustomValidity("");
+  DOM.input.author.setCustomValidity("");
+  DOM.input.pagesCompleted.setCustomValidity("");
+  DOM.input.totalPages.setCustomValidity("");
   const data = new FormData(DOM.container.form);
   const values = Object.fromEntries(data.entries());
   addBook(
